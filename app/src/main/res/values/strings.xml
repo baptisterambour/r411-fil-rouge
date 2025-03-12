@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">r411-fil-rouge</string>
+    <string name="liked_activity_return_button">Retour</string>
 </resources>
