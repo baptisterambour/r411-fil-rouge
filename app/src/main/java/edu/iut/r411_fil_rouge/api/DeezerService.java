@@ -31,6 +31,12 @@ public class DeezerService {
         return null;
     }
 
+    public static Track getTrackDetails(int trackId) throws Exception {
+        String response = DeezerAPI.get("/track/" + trackId);
+        JSONObject trackJson = new JSONObject(response);
+        return new Track(trackJson, true); // true indique qu'on veut tous les détails
+    }
+
     public static Track getRandomTrack(int artistId) throws Exception {
         String response = DeezerAPI.get("/artist/" + artistId + "/top?limit=10");
         JSONObject jsonResponse = new JSONObject(response);
@@ -38,9 +44,24 @@ public class DeezerService {
 
         if (tracksArray.length() > 0) {
             JSONObject randomTrackJson = tracksArray.getJSONObject(random.nextInt(tracksArray.length()));
-            return new Track(randomTrackJson);
+            // Récupérer l'ID de la track et faire un appel supplémentaire pour avoir tous les détails
+            int trackId = randomTrackJson.getInt("id");
+            return getTrackDetails(trackId);
         }
         return null;
+    }
+
+    public static Track getRandomFilteredTrack(MusicGenre genre) throws Exception {
+        if (genre == MusicGenre.ALL || genre == null) {
+            return getRandomFilteredTrack();
+        }
+
+        Artist artist = getRandomArtist(genre.getGenreId());
+        if (artist == null) {
+            return null;
+        }
+
+        return getRandomTrack(artist.getId());
     }
 
     public static Track getRandomFilteredTrack() throws Exception {

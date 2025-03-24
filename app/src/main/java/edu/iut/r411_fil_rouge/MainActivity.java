@@ -3,6 +3,7 @@ package edu.iut.r411_fil_rouge;
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
+import android.content.Intent;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Bundle;
@@ -11,6 +12,9 @@ import android.view.View;
 import android.view.animation.AccelerateInterpolator;
 import android.widget.ImageView;
 import android.widget.TextView;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
@@ -20,6 +24,11 @@ import com.squareup.picasso.Picasso;
 
 import edu.iut.r411_fil_rouge.api.DeezerService;
 import edu.iut.r411_fil_rouge.api.Track;
+import edu.iut.r411_fil_rouge.data.LikedTracksManager;
+import edu.iut.r411_fil_rouge.api.MusicGenre;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
+import android.widget.Spinner;
 
 import java.io.IOException;
 import java.util.concurrent.Executors;
@@ -30,9 +39,15 @@ public class MainActivity extends AppCompatActivity {
     private TextView titleTextView;
     private ImageView albumCoverImageView;
     private CardView cardView;
-    private FloatingActionButton likeButton, dislikeButton, playPauseButton;
+    private FloatingActionButton likeButton, dislikeButton, playPauseButton, showLikedListButton, refreshButton;
     private MediaPlayer mediaPlayer;
     private boolean isPlaying = false;
+    private LikedTracksManager likedTracksManager;
+    private Spinner genreSpinner;
+    private MusicGenre currentGenre = MusicGenre.ALL;
+    private TextView artistTextView;
+    private long lastRefreshTime = 0;
+    private static final long REFRESH_COOLDOWN = 2000; // 2 secondes de délai
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,6 +61,9 @@ public class MainActivity extends AppCompatActivity {
         likeButton = findViewById(R.id.like_button);
         dislikeButton = findViewById(R.id.dislike_button);
         playPauseButton = findViewById(R.id.play_pause_button);
+        showLikedListButton = findViewById(R.id.show_liked_list_button);
+        artistTextView = findViewById(R.id.artist_text_view);
+        refreshButton = findViewById(R.id.refresh_button);
         
         // État initial
         titleTextView.setText("Chargement en cours...");
@@ -54,12 +72,56 @@ public class MainActivity extends AppCompatActivity {
         likeButton.setOnClickListener(v -> handleSwipe(true));
         dislikeButton.setOnClickListener(v -> handleSwipe(false));
         playPauseButton.setOnClickListener(v -> togglePlayPause());
+        showLikedListButton.setOnClickListener(v -> {
+            Intent intent = new Intent(MainActivity.this, LikedListActivity.class);
+            startActivity(intent);
+        });
+        refreshButton.setOnClickListener(v -> handleRefresh());
+        
+        // Configurer les icônes des boutons
+        likeButton.setImageResource(android.R.drawable.ic_input_add);
+        dislikeButton.setImageResource(android.R.drawable.ic_delete);
+        playPauseButton.setImageResource(android.R.drawable.ic_media_play);
+        showLikedListButton.setImageResource(android.R.drawable.ic_menu_sort_by_size);
+        refreshButton.setImageResource(android.R.drawable.ic_menu_rotate);
         
         // Désactiver les boutons jusqu'à ce que le contenu soit chargé
         setButtonsEnabled(false);
         
+        // Configuration du Spinner
+        genreSpinner = findViewById(R.id.genre_spinner);
+        ArrayAdapter<MusicGenre> genreAdapter = new ArrayAdapter<>(
+            this,
+            android.R.layout.simple_spinner_item,
+            MusicGenre.values()
+        );
+        genreAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        genreSpinner.setAdapter(genreAdapter);
+
+        genreSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                currentGenre = MusicGenre.values()[position];
+                loadNewTrack();
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                currentGenre = MusicGenre.ALL;
+            }
+        });
+        
         // Lancer le thread pour récupérer les données
         loadNewTrack();
+        
+        likedTracksManager = LikedTracksManager.getInstance(this);
+    }
+    
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Recharger la liste des likes quand on revient sur l'activité
+        likedTracksManager = LikedTracksManager.getInstance(this);
     }
     
     private void loadNewTrack() {
@@ -67,12 +129,13 @@ public class MainActivity extends AppCompatActivity {
         titleTextView.setText("Chargement en cours...");
         albumCoverImageView.setImageResource(android.R.drawable.ic_menu_gallery);
         setButtonsEnabled(false);
+        refreshButton.setEnabled(false); // Désactiver pendant le chargement
         releaseMediaPlayer();
         
         Runnable runnable = () -> {
             try {
                 // Récupérer une piste aléatoire depuis l'API Deezer
-                Track newTrack = DeezerService.getRandomFilteredTrack();
+                Track newTrack = DeezerService.getRandomFilteredTrack(currentGenre);
                 Log.i("Track", newTrack.toString());
 
                 track = newTrack;
@@ -81,6 +144,7 @@ public class MainActivity extends AppCompatActivity {
                 runOnUiThread(() -> {
                     // Afficher le titre de la musique une fois qu'il est disponible
                     titleTextView.setText(track.getTitle());
+                    artistTextView.setText(track.getArtistName());
                     
                     // Charger l'image de couverture de l'album avec Picasso
                     Picasso.get()
@@ -89,7 +153,7 @@ public class MainActivity extends AppCompatActivity {
                            .error(android.R.drawable.ic_menu_close_clear_cancel)
                            .into(albumCoverImageView);
                     
-                    // Activer les boutons
+                    // Activer les boutons de contrôle et désactiver le refresh
                     setButtonsEnabled(true);
                     
                     // Préparer le MediaPlayer
@@ -100,7 +164,10 @@ public class MainActivity extends AppCompatActivity {
                 // En cas d'erreur, afficher un message sur l'interface utilisateur
                 runOnUiThread(() -> {
                     titleTextView.setText("Erreur lors du chargement");
+                    artistTextView.setText(""); // Effacer le nom de l'artiste
+                    // Désactiver les boutons de contrôle et activer le refresh
                     setButtonsEnabled(false);
+                    refreshButton.setEnabled(true);
                 });
                 Log.e("Err", e.toString());
             }
@@ -156,36 +223,49 @@ public class MainActivity extends AppCompatActivity {
     }
     
     private void handleSwipe(boolean isLike) {
-        // Définir la direction de l'animation
-        float targetX = isLike ? 1000 : -1000;
+        Animation animation = AnimationUtils.loadAnimation(this, 
+            isLike ? R.anim.swipe_right : R.anim.swipe_left);
         
-        // Créer et configurer l'animation
-        ObjectAnimator animator = ObjectAnimator.ofFloat(cardView, "translationX", 0f, targetX);
-        animator.setDuration(300);
-        animator.setInterpolator(new AccelerateInterpolator());
-        
-        // Ajouter un listener pour charger une nouvelle piste une fois l'animation terminée
-        animator.addListener(new AnimatorListenerAdapter() {
+        animation.setAnimationListener(new Animation.AnimationListener() {
             @Override
-            public void onAnimationEnd(Animator animation) {
-                super.onAnimationEnd(animation);
-                
-                // Réinitialiser la position de la carte
-                cardView.setTranslationX(0f);
-                
-                // Charger une nouvelle piste
+            public void onAnimationStart(Animation animation) {
+                setButtonsEnabled(false);
+                if (isLike && track != null) {
+                    likedTracksManager.addTrack(track);
+                }
+            }
+
+            @Override
+            public void onAnimationEnd(Animation animation) {
+                cardView.clearAnimation();
                 loadNewTrack();
             }
+
+            @Override
+            public void onAnimationRepeat(Animation animation) {}
         });
         
-        // Démarrer l'animation
-        animator.start();
+        cardView.startAnimation(animation);
+    }
+    
+    private void handleRefresh() {
+        long currentTime = System.currentTimeMillis();
+        if (currentTime - lastRefreshTime >= REFRESH_COOLDOWN) {
+            lastRefreshTime = currentTime;
+            loadNewTrack();
+        } else {
+            // Optionnel : montrer un message à l'utilisateur
+            long remainingTime = (REFRESH_COOLDOWN - (currentTime - lastRefreshTime)) / 1000;
+            Toast.makeText(this, "Veuillez attendre " + remainingTime + " secondes", Toast.LENGTH_SHORT).show();
+        }
     }
     
     private void setButtonsEnabled(boolean enabled) {
         likeButton.setEnabled(enabled);
         dislikeButton.setEnabled(enabled);
         playPauseButton.setEnabled(enabled);
+        showLikedListButton.setEnabled(true); // Toujours actif
+        refreshButton.setEnabled(!enabled); // Inverse de l'état des autres boutons
     }
     
     private void releaseMediaPlayer() {
