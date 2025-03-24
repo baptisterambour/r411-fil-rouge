@@ -7,7 +7,6 @@ import java.util.Random;
 public class DeezerService {
     private static final Random random = new Random();
 
-    // 🔹 Récupérer un genre musical aléatoire
     public static Genre getRandomGenre() throws Exception {
         String response = DeezerAPI.get("/genre");
         JSONObject jsonResponse = new JSONObject(response);
@@ -20,7 +19,6 @@ public class DeezerService {
         return null;
     }
 
-    // 🔹 Récupérer un artiste aléatoire dans un genre donné
     public static Artist getRandomArtist(int genreId) throws Exception {
         String response = DeezerAPI.get("/genre/" + genreId + "/artists");
         JSONObject jsonResponse = new JSONObject(response);
@@ -33,7 +31,6 @@ public class DeezerService {
         return null;
     }
 
-    // 🔹 Récupérer un morceau aléatoire d'un artiste donné
     public static Track getRandomTrack(int artistId) throws Exception {
         String response = DeezerAPI.get("/artist/" + artistId + "/top?limit=10");
         JSONObject jsonResponse = new JSONObject(response);
@@ -46,7 +43,6 @@ public class DeezerService {
         return null;
     }
 
-    // 🔹 Générer une musique aléatoire avec des filtres
     public static Track getRandomFilteredTrack() throws Exception {
         Genre genre = getRandomGenre();
         if (genre == null)
