@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">r411-fil-rouge</string>
+    <string name="liked_activity_return_button">Retour</string>
+    <string-array name="sort_options">
+        <item>Plus récent</item>
+        <item>Plus ancien</item>
+        <item>Ordre alphabétique (A-Z)</item>
+        <item>Ordre alphabétique (Z-A)</item>
+    </string-array>
 </resources>
