@@ -1,11 +1,18 @@
 package edu.iut.r411_fil_rouge;
 
+import static android.icu.number.NumberRangeFormatter.with;
+
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.ObjectAnimator;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.View;
@@ -18,6 +25,9 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.cardview.widget.CardView;
+import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.squareup.picasso.Picasso;
@@ -26,6 +36,8 @@ import edu.iut.r411_fil_rouge.api.DeezerService;
 import edu.iut.r411_fil_rouge.api.Track;
 import edu.iut.r411_fil_rouge.data.LikedTracksManager;
 import edu.iut.r411_fil_rouge.api.MusicGenre;
+import kotlinx.coroutines.channels.Channel;
+
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
 import android.widget.Spinner;
@@ -48,6 +60,9 @@ public class MainActivity extends AppCompatActivity {
     private TextView artistTextView;
     private long lastRefreshTime = 0;
     private static final long REFRESH_COOLDOWN = 2000; // 2 secondes de délai
+
+    private static final String CHANNEL_ID = "channel_id_exemple";
+    private static final int NOTIFICATION_ID = 1;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -115,6 +130,49 @@ public class MainActivity extends AppCompatActivity {
         loadNewTrack();
         
         likedTracksManager = LikedTracksManager.getInstance(this);
+
+        createNotificationChannel();
+        showNotification();
+    }
+
+    private void createNotificationChannel() {
+        // on créé un NotificationChannel mais avant on regarde par rapport à l'API si c'est possible de le faire
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            CharSequence name = "Mon Canal";
+            String description = "Description du canal";
+            int importance = NotificationManager.IMPORTANCE_DEFAULT;
+            NotificationChannel channel = new NotificationChannel(CHANNEL_ID,name,importance);
+            channel.setDescription(description);
+
+            NotificationManager notificationManager = getSystemService(NotificationManager.class);
+            notificationManager.createNotificationChannel(channel);
+        }
+    }
+
+    private void showNotification() {
+        Intent intent = new Intent(this, MainActivity.class);
+        PendingIntent pendingIntent = PendingIntent.getActivity(this,0,intent,PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this,CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_launcher_foreground)
+                .setContentTitle("Titre")
+                .setContentText("Content de la notification")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true); // ferme la notification en cliquant dessus
+
+        NotificationManagerCompat notifcationManger = NotificationManagerCompat.from(this);
+        if (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            // TODO: Consider calling
+            //    ActivityCompat#requestPermissions
+            // here to request the missing permissions, and then overriding
+            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
+            //                                          int[] grantResults)
+            // to handle the case where the user grants the permission. See the documentation
+            // for ActivityCompat#requestPermissions for more details.
+            return;
+        }
+        notifcationManger.notify(NOTIFICATION_ID,builder.build());
     }
     
     @Override
