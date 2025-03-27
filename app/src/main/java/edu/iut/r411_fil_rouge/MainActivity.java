@@ -30,6 +30,7 @@ import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
+import com.google.firebase.messaging.FirebaseMessaging;
 import com.squareup.picasso.Picasso;
 
 import edu.iut.r411_fil_rouge.api.DeezerService;
@@ -133,6 +134,21 @@ public class MainActivity extends AppCompatActivity {
 
         createNotificationChannel();
         showNotification();
+
+        FirebaseMessaging.getInstance().getToken()
+                .addOnCompleteListener(task -> {
+                    if (!task.isSuccessful()) {
+                        Log.w("Test", "Échec de la récupération du token", task.getException());
+                        return;
+                    }
+
+                    // Récupérer le token
+                    String token = task.getResult();
+                    Log.d("Test", "Token FCM: " + token);
+
+                    // Afficher dans un Toast
+                    Toast.makeText(MainActivity.this, "FCM Token: " + token, Toast.LENGTH_LONG).show();
+                });
     }
 
     private void createNotificationChannel() {
