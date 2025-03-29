@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">r411-fil-rouge</string>
     <string name="liked_activity_return_button">Retour</string>
+    <string name="titre_liked_list">Morceaux likés</string>
     <string-array name="sort_options">
         <item>Plus récent</item>
         <item>Plus ancien</item>

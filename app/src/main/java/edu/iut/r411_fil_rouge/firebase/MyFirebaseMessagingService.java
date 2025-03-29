@@ -21,10 +21,22 @@ import org.jetbrains.annotations.NotNull;
 import edu.iut.r411_fil_rouge.MainActivity;
 import edu.iut.r411_fil_rouge.R;
 
+/**
+ * Service de gestion des notifications Firebase Cloud Messaging.
+ * Ce service gère la réception et l'affichage des notifications push.
+ */
 public class MyFirebaseMessagingService extends FirebaseMessagingService {
+    /** Tag pour les logs */
     private static final String TAG = "FCM Service";
+    /** ID du canal de notification */
     private static final String CHANNEL_ID = "firebase_channel";
 
+    /**
+     * Méthode appelée lorsqu'un message est reçu.
+     * Traite le message reçu et affiche une notification.
+     *
+     * @param remoteMessage Le message reçu
+     */
     @Override
     public void onMessageReceived(@NotNull RemoteMessage remoteMessage) {
         super.onMessageReceived(remoteMessage);
@@ -37,6 +49,12 @@ public class MyFirebaseMessagingService extends FirebaseMessagingService {
         sendNotification(title,message);
     }
 
+    /**
+     * Crée et affiche une notification.
+     *
+     * @param title Le titre de la notification
+     * @param message Le contenu de la notification
+     */
     private void sendNotification(String title,String message) {
         if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(

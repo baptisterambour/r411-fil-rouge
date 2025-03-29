@@ -46,25 +46,50 @@ import android.widget.Spinner;
 import java.io.IOException;
 import java.util.concurrent.Executors;
 
+/**
+ * Activité principale de l'application.
+ * Cette activité gère l'affichage et l'interaction avec les pistes musicales.
+ */
 public class MainActivity extends AppCompatActivity {
 
+    /** La piste musicale actuellement affichée */
     private Track track;
+    /** Vue affichant le titre de la piste */
     private TextView titleTextView;
+    /** Vue affichant la couverture de l'album */
     private ImageView albumCoverImageView;
+    /** Carte contenant les informations de la piste */
     private CardView cardView;
+    /** Boutons d'action */
     private FloatingActionButton likeButton, dislikeButton, playPauseButton, showLikedListButton, refreshButton;
+    /** Lecteur audio pour la prévisualisation */
     private MediaPlayer mediaPlayer;
+    /** État de lecture de la piste */
     private boolean isPlaying = false;
+    /** Gestionnaire des pistes aimées */
     private LikedTracksManager likedTracksManager;
+    /** Sélecteur de genre musical */
     private Spinner genreSpinner;
+    /** Genre musical actuellement sélectionné */
     private MusicGenre currentGenre = MusicGenre.ALL;
+    /** Vue affichant le nom de l'artiste */
     private TextView artistTextView;
+    /** Timestamp du dernier rafraîchissement */
     private long lastRefreshTime = 0;
-    private static final long REFRESH_COOLDOWN = 2000; // 2 secondes de délai
+    /** Délai minimum entre deux rafraîchissements (2 secondes) */
+    private static final long REFRESH_COOLDOWN = 2000;
 
+    /** ID du canal de notification */
     private static final String CHANNEL_ID = "channel_id_exemple";
+    /** ID de la notification */
     private static final int NOTIFICATION_ID = 1;
 
+    /**
+     * Méthode appelée lors de la création de l'activité.
+     * Initialise les vues et configure les interactions utilisateur.
+     *
+     * @param savedInstanceState L'état sauvegardé de l'activité
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -131,79 +156,27 @@ public class MainActivity extends AppCompatActivity {
         loadNewTrack();
         
         likedTracksManager = LikedTracksManager.getInstance(this);
-
-        createNotificationChannel();
-        showNotification();
-
-        FirebaseMessaging.getInstance().getToken()
-                .addOnCompleteListener(task -> {
-                    if (!task.isSuccessful()) {
-                        Log.w("Test", "Échec de la récupération du token", task.getException());
-                        return;
-                    }
-
-                    // Récupérer le token
-                    String token = task.getResult();
-                    Log.d("Test", "Token FCM: " + token);
-
-                    // Afficher dans un Toast
-                    Toast.makeText(MainActivity.this, "FCM Token: " + token, Toast.LENGTH_LONG).show();
-                });
-    }
-
-    private void createNotificationChannel() {
-        // on créé un NotificationChannel mais avant on regarde par rapport à l'API si c'est possible de le faire
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            CharSequence name = "Mon Canal";
-            String description = "Description du canal";
-            int importance = NotificationManager.IMPORTANCE_DEFAULT;
-            NotificationChannel channel = new NotificationChannel(CHANNEL_ID,name,importance);
-            channel.setDescription(description);
-
-            NotificationManager notificationManager = getSystemService(NotificationManager.class);
-            notificationManager.createNotificationChannel(channel);
-        }
-    }
-
-    private void showNotification() {
-        Intent intent = new Intent(this, MainActivity.class);
-        PendingIntent pendingIntent = PendingIntent.getActivity(this,0,intent,PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(this,CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_launcher_foreground)
-                .setContentTitle("Titre")
-                .setContentText("Content de la notification")
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setContentIntent(pendingIntent)
-                .setAutoCancel(true); // ferme la notification en cliquant dessus
-
-        NotificationManagerCompat notifcationManger = NotificationManagerCompat.from(this);
-        if (ActivityCompat.checkSelfPermission(this, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            // TODO: Consider calling
-            //    ActivityCompat#requestPermissions
-            // here to request the missing permissions, and then overriding
-            //   public void onRequestPermissionsResult(int requestCode, String[] permissions,
-            //                                          int[] grantResults)
-            // to handle the case where the user grants the permission. See the documentation
-            // for ActivityCompat#requestPermissions for more details.
-            return;
-        }
-        notifcationManger.notify(NOTIFICATION_ID,builder.build());
     }
     
+    /**
+     * Méthode appelée lorsque l'activité reprend le focus.
+     * Recharge la liste des pistes aimées.
+     */
     @Override
     protected void onResume() {
         super.onResume();
-        // Recharger la liste des likes quand on revient sur l'activité
         likedTracksManager = LikedTracksManager.getInstance(this);
     }
     
+    /**
+     * Charge une nouvelle piste depuis l'API Deezer.
+     */
     private void loadNewTrack() {
         // Réinitialiser l'état de l'UI
         titleTextView.setText("Chargement en cours...");
         albumCoverImageView.setImageResource(android.R.drawable.ic_menu_gallery);
         setButtonsEnabled(false);
-        refreshButton.setEnabled(false); // Désactiver pendant le chargement
+        refreshButton.setEnabled(false);
         releaseMediaPlayer();
         
         Runnable runnable = () -> {
@@ -216,30 +189,23 @@ public class MainActivity extends AppCompatActivity {
 
                 // Mettre à jour l'interface utilisateur sur le thread UI
                 runOnUiThread(() -> {
-                    // Afficher le titre de la musique une fois qu'il est disponible
                     titleTextView.setText(track.getTitle());
                     artistTextView.setText(track.getArtistName());
                     
-                    // Charger l'image de couverture de l'album avec Picasso
                     Picasso.get()
                            .load(track.getAlbumCover())
                            .placeholder(android.R.drawable.ic_menu_gallery)
                            .error(android.R.drawable.ic_menu_close_clear_cancel)
                            .into(albumCoverImageView);
                     
-                    // Activer les boutons de contrôle et désactiver le refresh
                     setButtonsEnabled(true);
-                    
-                    // Préparer le MediaPlayer
                     prepareMediaPlayer();
                 });
                 
             } catch (Exception e) {
-                // En cas d'erreur, afficher un message sur l'interface utilisateur
                 runOnUiThread(() -> {
                     titleTextView.setText("Erreur lors du chargement");
-                    artistTextView.setText(""); // Effacer le nom de l'artiste
-                    // Désactiver les boutons de contrôle et activer le refresh
+                    artistTextView.setText("");
                     setButtonsEnabled(false);
                     refreshButton.setEnabled(true);
                 });
@@ -250,11 +216,12 @@ public class MainActivity extends AppCompatActivity {
         Executors.newSingleThreadExecutor().execute(runnable);
     }
     
+    /**
+     * Prépare le MediaPlayer pour la lecture de la piste.
+     */
     private void prepareMediaPlayer() {
-        // Libérer les ressources si un MediaPlayer existe déjà
         releaseMediaPlayer();
         
-        // Créer un nouveau MediaPlayer
         mediaPlayer = new MediaPlayer();
         mediaPlayer.setAudioStreamType(AudioManager.STREAM_MUSIC);
         
@@ -262,11 +229,9 @@ public class MainActivity extends AppCompatActivity {
             mediaPlayer.setDataSource(track.getPreviewUrl());
             mediaPlayer.prepare();
             
-            // Mettre à jour le bouton une fois la préparation terminée
             playPauseButton.setImageResource(android.R.drawable.ic_media_play);
             isPlaying = false;
             
-            // Ajouter un listener pour la fin de lecture
             mediaPlayer.setOnCompletionListener(mp -> {
                 playPauseButton.setImageResource(android.R.drawable.ic_media_play);
                 isPlaying = false;
@@ -278,17 +243,18 @@ public class MainActivity extends AppCompatActivity {
         }
     }
     
+    /**
+     * Bascule entre la lecture et la pause de la piste.
+     */
     private void togglePlayPause() {
         if (mediaPlayer == null) {
             return;
         }
         
         if (isPlaying) {
-            // Mettre en pause
             mediaPlayer.pause();
             playPauseButton.setImageResource(android.R.drawable.ic_media_play);
         } else {
-            // Lire
             mediaPlayer.start();
             playPauseButton.setImageResource(android.R.drawable.ic_media_pause);
         }
@@ -296,6 +262,11 @@ public class MainActivity extends AppCompatActivity {
         isPlaying = !isPlaying;
     }
     
+    /**
+     * Gère le swipe (like/dislike) sur une piste.
+     *
+     * @param isLike true pour un like, false pour un dislike
+     */
     private void handleSwipe(boolean isLike) {
         Animation animation = AnimationUtils.loadAnimation(this, 
             isLike ? R.anim.swipe_right : R.anim.swipe_left);
@@ -322,26 +293,36 @@ public class MainActivity extends AppCompatActivity {
         cardView.startAnimation(animation);
     }
     
+    /**
+     * Gère le rafraîchissement de la piste actuelle.
+     */
     private void handleRefresh() {
         long currentTime = System.currentTimeMillis();
         if (currentTime - lastRefreshTime >= REFRESH_COOLDOWN) {
             lastRefreshTime = currentTime;
             loadNewTrack();
         } else {
-            // Optionnel : montrer un message à l'utilisateur
             long remainingTime = (REFRESH_COOLDOWN - (currentTime - lastRefreshTime)) / 1000;
             Toast.makeText(this, "Veuillez attendre " + remainingTime + " secondes", Toast.LENGTH_SHORT).show();
         }
     }
     
+    /**
+     * Active ou désactive les boutons d'action.
+     *
+     * @param enabled true pour activer les boutons, false pour les désactiver
+     */
     private void setButtonsEnabled(boolean enabled) {
         likeButton.setEnabled(enabled);
         dislikeButton.setEnabled(enabled);
         playPauseButton.setEnabled(enabled);
-        showLikedListButton.setEnabled(true); // Toujours actif
-        refreshButton.setEnabled(!enabled); // Inverse de l'état des autres boutons
+        showLikedListButton.setEnabled(true);
+        refreshButton.setEnabled(!enabled);
     }
     
+    /**
+     * Libère les ressources du MediaPlayer.
+     */
     private void releaseMediaPlayer() {
         if (mediaPlayer != null) {
             if (mediaPlayer.isPlaying()) {
@@ -353,10 +334,13 @@ public class MainActivity extends AppCompatActivity {
         }
     }
     
+    /**
+     * Méthode appelée lorsque l'activité passe en arrière-plan.
+     * Met en pause la lecture si nécessaire.
+     */
     @Override
     protected void onPause() {
         super.onPause();
-        // Mettre en pause la lecture si l'application passe en arrière-plan
         if (mediaPlayer != null && mediaPlayer.isPlaying()) {
             mediaPlayer.pause();
             playPauseButton.setImageResource(android.R.drawable.ic_media_play);
@@ -364,10 +348,13 @@ public class MainActivity extends AppCompatActivity {
         }
     }
     
+    /**
+     * Méthode appelée lors de la destruction de l'activité.
+     * Libère les ressources du MediaPlayer.
+     */
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // Libérer les ressources du MediaPlayer
         releaseMediaPlayer();
     }
 }
