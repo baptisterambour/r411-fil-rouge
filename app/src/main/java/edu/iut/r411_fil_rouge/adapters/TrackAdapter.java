@@ -16,33 +16,71 @@ import edu.iut.r411_fil_rouge.api.Track;
 import edu.iut.r411_fil_rouge.interfaces.ClickableActivity;
 import java.util.List;
 
+/**
+ * Adaptateur pour afficher une liste de pistes musicales dans une ListView.
+ * Cet adaptateur gère l'affichage des informations de base des pistes et les interactions utilisateur.
+ */
 public class TrackAdapter extends BaseAdapter {
     
+    /** Liste des pistes à afficher */
     private final List<Track> items;
+    /** Inflateur de layout pour créer les vues */
     private final LayoutInflater mInflater;
+    /** Activité qui utilise cet adaptateur */
     private final ClickableActivity callBackActivity;
 
+    /**
+     * Constructeur de l'adaptateur.
+     *
+     * @param callBackActivity L'activité qui utilise cet adaptateur
+     * @param items La liste des pistes à afficher
+     */
     public TrackAdapter(ClickableActivity callBackActivity, List<Track> items) {
         this.items = items;
         this.callBackActivity = callBackActivity;
         this.mInflater = LayoutInflater.from(callBackActivity.getActivity());
     }
 
+    /**
+     * Retourne le nombre total d'éléments dans la liste.
+     *
+     * @return Le nombre de pistes dans la liste
+     */
     @Override
     public int getCount() {
         return items.size();
     }
 
+    /**
+     * Récupère une piste à une position donnée.
+     *
+     * @param position La position de la piste
+     * @return La piste à la position spécifiée
+     */
     @Override
     public Object getItem(int position) {
         return items.get(position);
     }
 
+    /**
+     * Retourne l'ID de la piste à une position donnée.
+     *
+     * @param position La position de la piste
+     * @return L'ID de la piste (dans ce cas, la position est utilisée comme ID)
+     */
     @Override
     public long getItemId(int position) {
         return position;
     }
 
+    /**
+     * Crée et configure la vue pour une piste à une position donnée.
+     *
+     * @param position La position de la piste dans la liste
+     * @param convertView La vue à recycler, si disponible
+     * @param parent Le parent de la vue
+     * @return La vue configurée pour la piste
+     */
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
         View layoutItem;
@@ -80,6 +118,11 @@ public class TrackAdapter extends BaseAdapter {
         return layoutItem;
     }
 
+    /**
+     * Met à jour la liste des pistes affichées.
+     *
+     * @param newTracks La nouvelle liste de pistes
+     */
     public void updateData(List<Track> newTracks) {
         items.clear();
         items.addAll(newTracks);
