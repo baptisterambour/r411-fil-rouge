@@ -185,6 +185,11 @@ public class MainActivity extends AppCompatActivity {
                 Track newTrack = DeezerService.getRandomFilteredTrack(currentGenre);
                 Log.i("Track", newTrack.toString());
 
+                while(isTrackInLikedList(newTrack)){
+                    newTrack = DeezerService.getRandomFilteredTrack(currentGenre);
+                    Log.i("Track", newTrack.toString());
+                }
+
                 track = newTrack;
 
                 // Mettre à jour l'interface utilisateur sur le thread UI
@@ -197,7 +202,8 @@ public class MainActivity extends AppCompatActivity {
                            .placeholder(android.R.drawable.ic_menu_gallery)
                            .error(android.R.drawable.ic_menu_close_clear_cancel)
                            .into(albumCoverImageView);
-                    
+
+                    // Activer les boutons de contrôle et désactiver le refresh
                     setButtonsEnabled(true);
                     prepareMediaPlayer();
                 });
@@ -205,7 +211,7 @@ public class MainActivity extends AppCompatActivity {
             } catch (Exception e) {
                 runOnUiThread(() -> {
                     titleTextView.setText("Erreur lors du chargement");
-                    artistTextView.setText("");
+                    artistTextView.setText("Veuillez utiliser le bouton pour rafraichir");
                     setButtonsEnabled(false);
                     refreshButton.setEnabled(true);
                 });
@@ -280,10 +286,18 @@ public class MainActivity extends AppCompatActivity {
                 }
             }
 
+            private boolean animationEnded = false;
+
             @Override
             public void onAnimationEnd(Animation animation) {
+                if (animationEnded) return; // Si déjà appelé, on ignore
+                animationEnded = true;
+
                 cardView.clearAnimation();
                 loadNewTrack();
+                artistTextView.setText("");
+
+                cardView.postDelayed(() -> animationEnded = false, 100);
             }
 
             @Override
@@ -303,8 +317,22 @@ public class MainActivity extends AppCompatActivity {
             loadNewTrack();
         } else {
             long remainingTime = (REFRESH_COOLDOWN - (currentTime - lastRefreshTime)) / 1000;
-            Toast.makeText(this, "Veuillez attendre " + remainingTime + " secondes", Toast.LENGTH_SHORT).show();
+            //Toast.makeText(this, "Veuillez attendre " + remainingTime + " secondes", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    /**
+     * Permet de voir si la musique renvoyée a déjà été liké.
+     *
+     * @param track piste de musique sélectionnée
+     */
+    private boolean isTrackInLikedList(Track track) {
+        for (Track t : likedTracksManager.getLikedTracks()) {
+            if (t.getTitle().equals(track.getTitle())) {
+                return true; // La piste est déjà likée
+            }
+        }
+        return false;
     }
     
     /**
