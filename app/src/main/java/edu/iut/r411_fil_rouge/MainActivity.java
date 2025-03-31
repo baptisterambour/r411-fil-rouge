@@ -438,6 +438,5 @@ public class MainActivity extends AppCompatActivity {
         // Afficher la notification
         NotificationManagerCompat notificationManagerCompat = NotificationManagerCompat.from(this);
         notificationManagerCompat.notify(NOTIFICATION_ID, builder.build());
-        Log.e("C bon", "Notif");
     }
 }
