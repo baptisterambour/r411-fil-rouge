@@ -1,95 +1,130 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/background_color">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="16dp"
+        android:gravity="center_horizontal">
 
+        <!-- Image Cover améliorée -->
         <ImageView
             android:id="@+id/detail_cover"
             android:layout_width="match_parent"
             android:layout_height="300dp"
             android:scaleType="centerCrop"
-            android:contentDescription="Album Cover"/>
+            android:contentDescription="Album Cover"
+            android:elevation="4dp"
+            android:clipToOutline="true"/>
 
+        <!-- Titre principal -->
         <TextView
             android:id="@+id/detail_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="24sp"
+            android:textSize="26sp"
             android:textStyle="bold"
+            android:textColor="@color/primary_text_color"
+            android:gravity="center"
             android:layout_marginTop="16dp"/>
 
+        <!-- Informations secondaires -->
         <TextView
             android:id="@+id/detail_artist"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="18sp"
-            android:layout_marginTop="8dp"/>
+            android:textColor="@color/secondary_text_color"
+            android:gravity="center"
+            android:layout_marginTop="4dp"/>
 
         <TextView
             android:id="@+id/detail_album"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textSize="18sp"
-            android:layout_marginTop="8dp"/>
+            android:textColor="@color/secondary_text_color"
+            android:gravity="center"
+            android:layout_marginTop="4dp"/>
 
-        <TextView
-            android:id="@+id/detail_duration"
+        <!-- Informations complémentaires -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:layout_marginTop="8dp"/>
+            android:orientation="vertical"
+            android:padding="8dp"
+            android:layout_marginTop="12dp">
 
-        <TextView
-            android:id="@+id/detail_rank"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:layout_marginTop="8dp"/>
+            <TextView
+                android:id="@+id/detail_duration"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="16sp"
+                android:textColor="@color/primary_text_color"
+                android:layout_marginTop="4dp"/>
 
-        <TextView
-            android:id="@+id/detail_release_date"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:layout_marginTop="8dp"/>
+            <TextView
+                android:id="@+id/detail_rank"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="16sp"
+                android:textColor="@color/primary_text_color"
+                android:layout_marginTop="4dp"/>
 
-        <TextView
-            android:id="@+id/detail_bpm"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:layout_marginTop="8dp"/>
+            <TextView
+                android:id="@+id/detail_release_date"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="16sp"
+                android:textColor="@color/primary_text_color"
+                android:layout_marginTop="4dp"/>
 
-        <TextView
-            android:id="@+id/detail_genre"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textSize="16sp"
-            android:layout_marginTop="8dp"/>
+            <TextView
+                android:id="@+id/detail_bpm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="16sp"
+                android:textColor="@color/primary_text_color"
+                android:layout_marginTop="4dp"/>
 
+            <TextView
+                android:id="@+id/detail_genre"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textSize="16sp"
+                android:textColor="@color/primary_text_color"
+                android:layout_marginTop="4dp"/>
+        </LinearLayout>
+
+        <!-- Note (Rating) -->
         <RatingBar
             android:id="@+id/detail_rating"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:layout_gravity="center_horizontal"
-            android:stepSize="0.5"
+            android:stepSize="1"
             android:numStars="5"
-            style="@style/Widget.AppCompat.RatingBar"/>
+            android:layout_gravity="center_horizontal"
+            android:progressDrawable="@drawable/custom_cd_rating"
+            android:indeterminateDrawable="@drawable/custom_cd_rating" />
 
+
+        <!-- Bouton Retour amélioré -->
         <Button
             android:id="@+id/back_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
+            android:text="Retour"
+            android:textColor="@android:color/white"
+            android:paddingHorizontal="24dp"
+            android:paddingVertical="12dp"
+            android:textSize="16sp"
             android:layout_marginTop="16dp"
-            android:text="Retour"/>
-
+            android:elevation="4dp"
+            android:layout_gravity="center_horizontal"/>
     </LinearLayout>
-</ScrollView> 
+</ScrollView>

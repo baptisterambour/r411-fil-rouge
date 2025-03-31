@@ -1,0 +1,8 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- CD rempli (notation) -->
+    <item android:state_selected="true"
+        android:drawable="@drawable/cd_filled" />
+
+    <!-- CD vide (non noté) -->
+    <item android:drawable="@drawable/cd_empty" />
+</selector>

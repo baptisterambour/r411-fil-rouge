@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="CustomCdRatingBar" parent="@android:style/Widget.RatingBar">
+        <item name="android:progressDrawable">@drawable/custom_cd_rating</item>
+        <item name="android:indeterminateDrawable">@drawable/custom_cd_rating</item>
+    </style>
+</resources>

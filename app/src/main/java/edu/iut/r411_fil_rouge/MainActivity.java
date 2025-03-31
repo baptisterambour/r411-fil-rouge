@@ -8,6 +8,7 @@ import android.animation.ObjectAnimator;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
+import androidx.core.content.ContextCompat;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.media.AudioManager;
@@ -83,6 +84,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String CHANNEL_ID = "channel_id_exemple";
     /** ID de la notification */
     private static final int NOTIFICATION_ID = 1;
+    private int likeCount = 0;  // Compteur pour suivre le nombre de likes
 
     /**
      * Méthode appelée lors de la création de l'activité.
@@ -267,22 +269,24 @@ public class MainActivity extends AppCompatActivity {
         
         isPlaying = !isPlaying;
     }
-    
+
     /**
      * Gère le swipe (like/dislike) sur une piste.
      *
      * @param isLike true pour un like, false pour un dislike
      */
     private void handleSwipe(boolean isLike) {
-        Animation animation = AnimationUtils.loadAnimation(this, 
-            isLike ? R.anim.swipe_right : R.anim.swipe_left);
-        
+        Animation animation = AnimationUtils.loadAnimation(this,
+                isLike ? R.anim.swipe_right : R.anim.swipe_left);
+
         animation.setAnimationListener(new Animation.AnimationListener() {
             @Override
             public void onAnimationStart(Animation animation) {
                 setButtonsEnabled(false);
                 if (isLike && track != null) {
                     likedTracksManager.addTrack(track);
+                    likeCount++;  // Incrémenter le compteur de likes
+                    checkForNotification();  // Vérifier s'il faut envoyer une notification
                 }
             }
 
@@ -303,7 +307,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onAnimationRepeat(Animation animation) {}
         });
-        
+
         cardView.startAnimation(animation);
     }
     
@@ -380,9 +384,52 @@ public class MainActivity extends AppCompatActivity {
      * Méthode appelée lors de la destruction de l'activité.
      * Libère les ressources du MediaPlayer.
      */
+    private boolean permissionGranted = false; // Variable d'état pour savoir si la permission est accordée
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
         releaseMediaPlayer();
+    }
+
+    /**
+     * Vérifie si une notification doit être envoyée après chaque 3ème like.
+     */
+    private void checkForNotification() {
+        if (likeCount % 3 == 0) {
+            // Si le nombre de likes est un multiple de 3, envoyer la notification
+            showLikeReminderNotification();
+        }
+    }
+
+    /**
+     * Crée et affiche une notification pour rappeler à l'utilisateur de noter ses musiques likées.
+     */
+    private void showLikeReminderNotification() {
+        // Vérifier si la permission pour les notifications est accordée sur Android 13+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                // Demander la permission
+                requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 1);
+                return;
+            }
+        }
+
+        // Créer une intention qui s'exécutera lorsque l'utilisateur cliquera sur la notification
+        Intent intent = new Intent(this, LikedListActivity.class);  // Ou une autre activité si nécessaire
+        PendingIntent pendingIntent = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT);
+
+        // Créer la notification
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_media_play)
+                .setContentTitle("Oubliez pas de noter vos musiques likées !")
+                .setContentText("Vous avez liké des musiques. N'oubliez pas de noter vos morceaux favoris !")
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setContentIntent(pendingIntent)
+                .setAutoCancel(true); // La notification disparaît quand l'utilisateur la touche
+
+        // Afficher la notification
+        NotificationManagerCompat notificationManagerCompat = NotificationManagerCompat.from(this);
+        notificationManagerCompat.notify(NOTIFICATION_ID, builder.build());
     }
 }

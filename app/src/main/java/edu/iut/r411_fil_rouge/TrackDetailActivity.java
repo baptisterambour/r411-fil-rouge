@@ -1,6 +1,7 @@
 package edu.iut.r411_fil_rouge;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
