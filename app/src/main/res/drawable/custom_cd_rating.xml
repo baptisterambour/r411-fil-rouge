@@ -1,8 +1,12 @@
-<selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- CD rempli (notation) -->
-    <item android:state_selected="true"
-        android:drawable="@drawable/cd_filled" />
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- CD vide (non noté) -->
-    <item android:drawable="@drawable/cd_empty" />
-</selector>
+    <item android:id="@android:id/background">
+        <bitmap android:src="@drawable/cd_empty" android:tileMode="repeat" />
+    </item>
+
+    <item android:id="@android:id/progress">
+        <bitmap android:src="@drawable/cd_filled" android:tileMode="repeat" />
+    </item>
+
+</layer-list>

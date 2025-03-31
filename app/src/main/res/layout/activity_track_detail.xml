@@ -68,14 +68,6 @@
                 android:layout_marginTop="4dp"/>
 
             <TextView
-                android:id="@+id/detail_rank"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="16sp"
-                android:textColor="@color/primary_text_color"
-                android:layout_marginTop="4dp"/>
-
-            <TextView
                 android:id="@+id/detail_release_date"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -83,34 +75,18 @@
                 android:textColor="@color/primary_text_color"
                 android:layout_marginTop="4dp"/>
 
-            <TextView
-                android:id="@+id/detail_bpm"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="16sp"
-                android:textColor="@color/primary_text_color"
-                android:layout_marginTop="4dp"/>
-
-            <TextView
-                android:id="@+id/detail_genre"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textSize="16sp"
-                android:textColor="@color/primary_text_color"
-                android:layout_marginTop="4dp"/>
         </LinearLayout>
 
         <!-- Note (Rating) -->
         <RatingBar
             android:id="@+id/detail_rating"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_height="49dp"
+            android:layout_marginTop="5dp"
             android:stepSize="1"
             android:numStars="5"
             android:layout_gravity="center_horizontal"
-            android:progressDrawable="@drawable/custom_cd_rating"
-            android:indeterminateDrawable="@drawable/custom_cd_rating" />
+            android:progressDrawable="@drawable/custom_cd_rating" />
 
 
         <!-- Bouton Retour amélioré -->

@@ -23,7 +23,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:background="@color/spinner_background_color"
         app:layout_constraintTop_toBottomOf="@id/title_liked_view"/>
 
     <ListView

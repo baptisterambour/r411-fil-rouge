@@ -81,7 +81,7 @@ public class MainActivity extends AppCompatActivity {
     private static final long REFRESH_COOLDOWN = 2000;
 
     /** ID du canal de notification */
-    private static final String CHANNEL_ID = "channel_id_exemple";
+    private static final String CHANNEL_ID = "channel_notif";
     /** ID de la notification */
     private static final int NOTIFICATION_ID = 1;
     private int likeCount = 0;  // Compteur pour suivre le nombre de likes
@@ -96,6 +96,8 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+
+        createNotificationChannel();
         
         // Initialiser les vues
         titleTextView = findViewById(R.id.main_text_view);
@@ -379,17 +381,21 @@ public class MainActivity extends AppCompatActivity {
             isPlaying = false;
         }
     }
-    
-    /**
-     * Méthode appelée lors de la destruction de l'activité.
-     * Libère les ressources du MediaPlayer.
-     */
-    private boolean permissionGranted = false; // Variable d'état pour savoir si la permission est accordée
 
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
-        releaseMediaPlayer();
+    /**
+     * Fonction qui permet de créer un channel pour les notifications.
+     */
+    private void createNotificationChannel() {
+        String channelId = CHANNEL_ID;
+        CharSequence channelName = "Canal notifications likes";
+        String channelDescription = "Canal utilisé pour les notifications quand un utilisateur like 3 musiques";
+        int importance = NotificationManager.IMPORTANCE_DEFAULT;
+
+        NotificationChannel channel = new NotificationChannel(channelId, channelName, importance);
+        channel.setDescription(channelDescription);
+
+        NotificationManager notificationManager = getSystemService(NotificationManager.class);
+        notificationManager.createNotificationChannel(channel);
     }
 
     /**
@@ -431,5 +437,6 @@ public class MainActivity extends AppCompatActivity {
         // Afficher la notification
         NotificationManagerCompat notificationManagerCompat = NotificationManagerCompat.from(this);
         notificationManagerCompat.notify(NOTIFICATION_ID, builder.build());
+        Log.e("C bon", "Notif");
     }
 }
