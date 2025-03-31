@@ -84,7 +84,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String CHANNEL_ID = "channel_notif";
     /** ID de la notification */
     private static final int NOTIFICATION_ID = 1;
-    private int likeCount = 0;  // Compteur pour suivre le nombre de likes
+    /** Compteur de likes **/
+    private int likeCount = 0;
 
     /**
      * Méthode appelée lors de la création de l'activité.
