@@ -38,6 +38,7 @@
             android:layout_height="wrap_content"
             android:numStars="5"
             android:stepSize="0.5"
-            android:layout_marginTop="4dp"/>
+            android:layout_marginTop="4dp"
+            android:progressDrawable="@drawable/custom_cd_rating_small" />
     </LinearLayout>
 </LinearLayout> 

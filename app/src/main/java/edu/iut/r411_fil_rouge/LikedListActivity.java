@@ -1,6 +1,5 @@
 package edu.iut.r411_fil_rouge;
 
-import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -18,12 +17,22 @@ import java.util.List;
 import java.util.ArrayList;
 import java.util.Collections;
 
+/**
+ * Activité affichant la liste des morceaux aimés par l'utilisateur.
+ * Permet de trier les morceaux selon plusieurs critères et de gérer leur notation.
+ */
 public class LikedListActivity extends AppCompatActivity implements ClickableActivity {
     private LikedTracksManager likedTracksManager;
     private ListView likedListView;
     private TrackAdapter adapter;
     private Spinner sortSpinner;
 
+    /**
+     * Méthode appelée à la création de l'activité.
+     * Initialise les composants UI et configure le tri des morceaux.
+     *
+     * @param savedInstanceState État précédent de l'activité si existant.
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -54,14 +63,19 @@ public class LikedListActivity extends AppCompatActivity implements ClickableAct
         likedListView.setAdapter(adapter);
 
         returnButton.setOnClickListener(v -> finish());
-        
+
         // Tri initial
         sortList(0);
     }
 
+    /**
+     * Trie la liste des morceaux aimés en fonction de l'option sélectionnée.
+     *
+     * @param sortOption L'option de tri sélectionnée (0 : récent, 1 : ancien, 2 : alphabétique asc, 3 : alphabétique desc).
+     */
     private void sortList(int sortOption) {
         List<Track> tracks = new ArrayList<>(likedTracksManager.getLikedTracks());
-        
+
         switch (sortOption) {
             case 0: // Plus récent
                 Collections.sort(tracks, (t1, t2) -> Long.compare(t2.getAddedTimestamp(), t1.getAddedTimestamp()));
@@ -76,10 +90,16 @@ public class LikedListActivity extends AppCompatActivity implements ClickableAct
                 Collections.sort(tracks, (t1, t2) -> t2.getTitle().compareToIgnoreCase(t1.getTitle()));
                 break;
         }
-        
+
         adapter.updateData(tracks);
     }
 
+    /**
+     * Met à jour la note d'un morceau aimé.
+     *
+     * @param track  Le morceau noté.
+     * @param rating La nouvelle note attribuée.
+     */
     @Override
     public void onTrackRated(Track track, float rating) {
         track.setRating(rating);
@@ -87,11 +107,19 @@ public class LikedListActivity extends AppCompatActivity implements ClickableAct
         likedTracksManager.saveTracks();
     }
 
+    /**
+     * Retourne l'instance du gestionnaire des morceaux aimés.
+     *
+     * @return LikedTracksManager L'instance du gestionnaire.
+     */
     @Override
     public LikedTracksManager getLikedTracksManager() {
         return likedTracksManager;
     }
 
+    /**
+     * Rafraîchit la liste des morceaux affichés en maintenant le tri actuel.
+     */
     @Override
     public void refreshList() {
         if (adapter != null) {
@@ -100,18 +128,31 @@ public class LikedListActivity extends AppCompatActivity implements ClickableAct
         }
     }
 
+    /**
+     * Méthode appelée lorsque l'activité reprend.
+     * Rafraîchit la liste des morceaux.
+     */
     @Override
     protected void onResume() {
         super.onResume();
         refreshList();
     }
 
+    /**
+     * Méthode appelée lorsque l'activité est mise en pause.
+     * Sauvegarde l'état des morceaux aimés.
+     */
     @Override
     protected void onPause() {
         super.onPause();
         likedTracksManager.saveTracks();
     }
 
+    /**
+     * Retourne l'instance de l'activité actuelle.
+     *
+     * @return Activity L'instance actuelle de l'activité.
+     */
     @Override
     public Activity getActivity() {
         return this;

@@ -1,6 +1,7 @@
 package edu.iut.r411_fil_rouge;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -11,11 +12,23 @@ import edu.iut.r411_fil_rouge.api.Track;
 import edu.iut.r411_fil_rouge.data.LikedTracksManager;
 import com.google.gson.Gson;
 
+/**
+ * Activité affichant les détails d'une piste musicale.
+ * Cette activité permet de visualiser toutes les informations d'une piste et de la noter.
+ */
 public class TrackDetailActivity extends AppCompatActivity {
 
+    /** La piste dont les détails sont affichés */
     private Track track;
+    /** Gestionnaire des pistes aimées */
     private LikedTracksManager likedTracksManager;
 
+    /**
+     * Méthode appelée lors de la création de l'activité.
+     * Initialise les vues et charge les données de la piste.
+     *
+     * @param savedInstanceState L'état sauvegardé de l'activité
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -63,6 +76,10 @@ public class TrackDetailActivity extends AppCompatActivity {
         backButton.setOnClickListener(v -> finish());
     }
 
+    /**
+     * Méthode appelée lorsque l'activité passe en arrière-plan.
+     * Sauvegarde les modifications apportées à la piste.
+     */
     @Override
     protected void onPause() {
         super.onPause();
